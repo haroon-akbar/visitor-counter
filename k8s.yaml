@@ -71,9 +71,12 @@ spec:
       labels:
         app: visitor-counter
     spec:
+      # The Docker Hub login, needed because the image is private.
+      imagePullSecrets:
+        - name: dockerhub
       containers:
         - name: web
-          image: visitor-counter:2
+          image: docker.io/haroonakbar112004/visitor-counter:2
           ports:
             - containerPort: 8000
           envFrom:

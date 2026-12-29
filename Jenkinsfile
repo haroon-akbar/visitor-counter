@@ -6,9 +6,14 @@ pipeline {
         apiVersion: v1
         kind: Pod
         spec:
+          serviceAccountName: deployer
           containers:
             - name: python
               image: python:3.13-slim
+              command: ["sleep"]
+              args: ["infinity"]
+            - name: kubectl
+              image: alpine/kubectl:1.37.0
               command: ["sleep"]
               args: ["infinity"]
             - name: buildkit
@@ -38,6 +43,9 @@ pipeline {
       '''
     }
   }
+  environment {
+    IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
+  }
   stages {
     stage('Test') {
       steps {
@@ -46,9 +54,6 @@ pipeline {
       }
     }
     stage('Build and push') {
-      environment {
-        IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
-      }
       steps {
         container('buildkit') {
           sh '''
@@ -58,6 +63,14 @@ pipeline {
               --local dockerfile=. \\
               --output type=image,name=$IMAGE,push=true
           '''
+        }
+      }
+    }
+    stage('Deploy') {
+      steps {
+        container('kubectl') {
+          sh 'kubectl -n default set image deployment/visitor-counter web=$IMAGE'
+          sh 'kubectl -n default rollout status deployment/visitor-counter --timeout=120s'
         }
       }
     }
