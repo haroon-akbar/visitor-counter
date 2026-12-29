@@ -43,6 +43,10 @@ pipeline {
       '''
     }
   }
+  triggers {
+    // Check GitHub about every 2 minutes and build if there is a new commit.
+    pollSCM('H/2 * * * *')
+  }
   environment {
     IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
   }
