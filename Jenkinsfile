@@ -11,6 +11,30 @@ pipeline {
               image: python:3.13-slim
               command: ["sleep"]
               args: ["infinity"]
+            - name: buildkit
+              image: moby/buildkit:rootless
+              command: ["sleep"]
+              args: ["infinity"]
+              env:
+                - name: BUILDKITD_FLAGS
+                  value: --oci-worker-no-process-sandbox
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                seccompProfile:
+                  type: Unconfined
+                appArmorProfile:
+                  type: Unconfined
+              volumeMounts:
+                - name: dockerhub
+                  mountPath: /home/user/.docker
+          volumes:
+            - name: dockerhub
+              secret:
+                secretName: dockerhub
+                items:
+                  - key: .dockerconfigjson
+                    path: config.json
       '''
     }
   }
@@ -19,6 +43,22 @@ pipeline {
       steps {
         sh 'pip install --no-cache-dir -r requirements-dev.txt'
         sh 'python -m pytest -v'
+      }
+    }
+    stage('Build and push') {
+      environment {
+        IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
+      }
+      steps {
+        container('buildkit') {
+          sh '''
+            buildctl-daemonless.sh build \\
+              --frontend dockerfile.v0 \\
+              --local context=. \\
+              --local dockerfile=. \\
+              --output type=image,name=$IMAGE,push=true
+          '''
+        }
       }
     }
   }
