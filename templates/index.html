@@ -11,9 +11,17 @@
   <section>
     <h2>This response</h2>
     <dl class="facts">
+      <div><dt>Version</dt><dd>{{ version }}</dd></div>
       <div><dt>Served by</dt><dd><code>{{ pod }}</code></dd></div>
       <div><dt>Count stored in</dt><dd>Redis, on a persistent volume</dd></div>
     </dl>
+  </section>
+  <section id="traffic" hidden>
+    <h2>Watch the pods share the work</h2>
+    <p class="intro">Sends about five requests a second and shows which pod answers each one. This does not add to the count.</p>
+    <button class="button" id="toggle" type="button">Start sending requests</button>
+    <p class="status" id="status" role="status"></p>
+    <ul class="pods" id="pods"></ul>
   </section>
   <section>
     <h2>How this version got here</h2>
@@ -26,4 +34,5 @@
     </ol>
   </section>
 </main>
+<script src="{{ url_for('static', filename='traffic.js') }}" defer></script>
 {% endblock %}

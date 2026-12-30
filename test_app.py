@@ -46,3 +46,20 @@ def test_home_page_explains_when_redis_is_down(client, server):
 
 def test_stylesheet_is_served(client):
     assert client.get("/static/style.css").status_code == 200
+
+
+def test_home_page_shows_the_version(server, monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "42")
+    client = create_app(fakeredis.FakeRedis(server=server)).test_client()
+    assert "<dt>Version</dt><dd>42</dd>" in client.get("/").text
+
+
+def test_pod_info_does_not_change_the_count(client):
+    answer = client.get("/api/pod").json
+    assert set(answer) == {"pod", "version"}
+    assert client.get("/api").json["visits"] == 1
+
+
+def test_pod_info_works_without_redis(client, server):
+    server.connected = False
+    assert client.get("/api/pod").status_code == 200

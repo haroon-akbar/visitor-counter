@@ -67,6 +67,7 @@ pipeline {
               --frontend dockerfile.v0 \\
               --local context=. \\
               --local dockerfile=. \\
+              --opt build-arg:VERSION=$BUILD_NUMBER \\
               --output type=image,name=$IMAGE,push=true
           '''
         }

@@ -10,6 +10,7 @@ from redis.retry import Retry
 def create_app(store=None):
     app = Flask(__name__)
     title = os.environ.get("PAGE_TITLE", "Visitor counter")
+    version = os.environ.get("APP_VERSION", "dev")  # Set when the image is built.
     pod = socket.gethostname()  # In Kubernetes this is the pod name.
 
     if store is None:
@@ -25,12 +26,21 @@ def create_app(store=None):
     @app.get("/")
     def home():
         return render_template(
-            "index.html", title=title, visits=store.incr("visits"), pod=pod
+            "index.html",
+            title=title,
+            visits=store.incr("visits"),
+            pod=pod,
+            version=version,
         )
 
     @app.get("/api")
     def api():
         return jsonify(visits=store.incr("visits"), pod=pod)
+
+    @app.get("/api/pod")
+    def pod_info():
+        """Which pod answered? Does not change the count or need Redis."""
+        return jsonify(pod=pod, version=version)
 
     @app.get("/healthz")
     def healthz():
