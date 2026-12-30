@@ -22,7 +22,7 @@ PAGE = """<!doctype html>
 <body>
   <h1>{{ title }}</h1>
   <p class="count">{{ visits }}</p>
-  <p class="pod">Brought to you by jenkins, Triggered on git push and served by {{ pod }}</p>
+  <p class="pod">Brought to you by jenkins, Triggered on git push by webhook and served by {{ pod }}</p>
 </body>
 </html>"""
 
