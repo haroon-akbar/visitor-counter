@@ -70,6 +70,14 @@ pipeline {
         }
       }
     }
+    stage('Test image') {
+      steps {
+        container('kubectl') {
+          sh 'kubectl -n default set image deployment/visitor-counter-staging web=$IMAGE'
+          sh 'kubectl -n default rollout status deployment/visitor-counter-staging --timeout=90s'
+        }
+      }
+    }
     stage('Deploy') {
       steps {
         container('kubectl') {

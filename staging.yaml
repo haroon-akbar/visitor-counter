@@ -1,0 +1,48 @@
+# A test copy of the app. Jenkins tries each new image here before the real app.
+# Its label is different, so the visitor-counter Service sends it no visitors.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: visitor-counter-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: visitor-counter-staging
+  template:
+    metadata:
+      labels:
+        app: visitor-counter-staging
+    spec:
+      # The Docker Hub login, needed because the image is private.
+      imagePullSecrets:
+        - name: dockerhub
+      containers:
+        - name: web
+          image: docker.io/haroonakbar112004/visitor-counter:7
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: visitor-counter
+          # Fails: the pod gets no traffic, but is not restarted.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          # Fails: the container is restarted.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
