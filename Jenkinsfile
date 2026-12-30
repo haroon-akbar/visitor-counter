@@ -76,7 +76,7 @@ pipeline {
     stage('Test image') {
       steps {
         container('kubectl') {
-          sh 'kubectl -n default set image deployment/visitor-counter-staging web=$IMAGE'
+          sh 'sed "s/IMAGE_TAG/$BUILD_NUMBER/" staging.yaml | kubectl -n default apply -f -'
           sh 'kubectl -n default rollout status deployment/visitor-counter-staging --timeout=90s'
         }
       }
@@ -84,7 +84,7 @@ pipeline {
     stage('Deploy') {
       steps {
         container('kubectl') {
-          sh 'kubectl -n default set image deployment/visitor-counter web=$IMAGE'
+          sh 'sed "s/IMAGE_TAG/$BUILD_NUMBER/" k8s.yaml | kubectl -n default apply -f - -f hpa.yaml -f gateway.yaml'
           sh 'kubectl -n default rollout status deployment/visitor-counter --timeout=120s'
         }
       }

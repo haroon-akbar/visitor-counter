@@ -19,7 +19,7 @@ spec:
         - name: dockerhub
       containers:
         - name: web
-          image: docker.io/haroonakbar112004/visitor-counter:7
+          image: docker.io/haroonakbar112004/visitor-counter:IMAGE_TAG # Jenkins fills in the build number.
           ports:
             - containerPort: 8000
           envFrom:
