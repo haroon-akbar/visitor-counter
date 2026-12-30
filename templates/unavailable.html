@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero hero-full">
+  <div class="wrap">
+    <h1>{{ title }}</h1>
+    <p class="message">The count is unavailable right now</p>
+    <p class="caption">Cannot reach Redis, where the count is stored. Try again in a moment.</p>
+    <p><a class="button" href="/">Try again</a></p>
+  </div>
+</header>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero">
+  <div class="wrap">
+    <h1>{{ title }}</h1>
+    <p class="count">{{ "{:,}".format(visits) }}</p>
+    <p class="caption">{{ "visit" if visits == 1 else "visits" }} so far, including yours</p>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <h2>This response</h2>
+    <dl class="facts">
+      <div><dt>Served by</dt><dd><code>{{ pod }}</code></dd></div>
+      <div><dt>Count stored in</dt><dd>Redis, on a persistent volume</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>How this version got here</h2>
+    <ol class="steps">
+      <li><h3>Push</h3><p>A signed GitHub webhook starts Jenkins.</p></li>
+      <li><h3>Test</h3><p>The unit tests must pass.</p></li>
+      <li><h3>Build</h3><p>BuildKit makes the image and pushes it to Docker Hub.</p></li>
+      <li><h3>Staging</h3><p>The new image has to start and reach Redis.</p></li>
+      <li><h3>Live</h3><p>Kubernetes swaps the pods while the page stays up.</p></li>
+    </ol>
+  </section>
+</main>
+{% endblock %}
