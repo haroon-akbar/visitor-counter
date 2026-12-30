@@ -76,12 +76,18 @@ spec:
         - name: dockerhub
       containers:
         - name: web
-          image: docker.io/haroonakbar112004/visitor-counter:2
+          image: docker.io/haroonakbar112004/visitor-counter:16
           ports:
             - containerPort: 8000
           envFrom:
             - configMapRef:
                 name: visitor-counter
+          # Before stopping, keep working for 5 more seconds, so that requests
+          # still on their way to this pod get an answer.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           # Fails: the pod gets no traffic, but is not restarted.
           readinessProbe:
             httpGet:
