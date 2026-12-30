@@ -46,6 +46,8 @@ pipeline {
   triggers {
     // Build when GitHub sends a push message (webhook).
     githubPush()
+    // Also check once an hour, in case a message was missed.
+    pollSCM('H * * * *')
   }
   environment {
     IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
