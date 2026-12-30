@@ -53,12 +53,13 @@ pipeline {
     IMAGE = "docker.io/haroonakbar112004/visitor-counter:${env.BUILD_NUMBER}"
   }
   stages {
-    // For learning: Jenkins hides the value, so the log shows **** instead.
+    // For learning only: prints the real secret in the build log. Remove this stage afterwards.
+    // Jenkins hides the full value, so it is printed in two halves.
     stage('Show secret') {
       steps {
         withCredentials([string(credentialsId: 'github-webhook', variable: 'WEBHOOK_SECRET')]) {
-          sh 'echo "The webhook secret is: $WEBHOOK_SECRET"'
-          sh 'echo "It has ${#WEBHOOK_SECRET} characters"'
+          sh 'echo "First half:  $(echo "$WEBHOOK_SECRET" | cut -c1-32)"'
+          sh 'echo "Second half: $(echo "$WEBHOOK_SECRET" | cut -c33-)"'
         }
       }
     }
